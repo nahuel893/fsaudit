@@ -33,22 +33,66 @@ def _strip_security(d: dict) -> dict:
     return d
 
 
-def _normalize_timestamps(d):
-    """Recursively replace all datetime-like strings with a placeholder.
+_DATE_RE = None
 
-    This allows comparison of structural content without being sensitive to
-    file modification timestamps that change between test runs on the same
-    fixture tree.
+
+def _looks_like_date(s) -> bool:
+    global _DATE_RE
+    if _DATE_RE is None:
+        import re
+        _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
+    return isinstance(s, str) and bool(_DATE_RE.match(s))
+
+
+def _normalize_timestamps(d):
+    """Recursively replace datetime-like strings with a placeholder, in
+    both values AND dict keys.
+
+    Keys: timeline-style dicts use ``"YYYY-MM-DD"`` as keys whose value is
+    a count.  Different fixture mtimes produce different keys but the same
+    distribution of counts, so we collapse each date key to ``"<timestamp>"``
+    and aggregate counts under it (preserves total even if multiple keys
+    collide).
     """
     if isinstance(d, dict):
-        return {k: _normalize_timestamps(v) for k, v in d.items()}
+        out: dict = {}
+        for k, v in d.items():
+            new_k = "<timestamp>" if _looks_like_date(k) else k
+            new_v = _normalize_timestamps(v)
+            if new_k in out and isinstance(out[new_k], int) and isinstance(new_v, int):
+                out[new_k] += new_v
+            else:
+                out[new_k] = new_v
+        return out
     if isinstance(d, list):
         return [_normalize_timestamps(v) for v in d]
-    if isinstance(d, str):
-        # Replace ISO-style datetime strings (YYYY-MM-DD HH:MM:SS or similar)
+    if _looks_like_date(d):
+        return "<timestamp>"
+    return d
+
+
+# Pattern matching any absolute path that ends in the fixture tree, so the
+# test stays valid whether run from the main checkout or a git worktree.
+_PATH_NORMALIZE_RE = None
+
+
+def _normalize_paths(d):
+    """Recursively rewrite any absolute path ending in the fixture tree to
+    a stable ``<root>``-prefixed form so worktrees and checkouts compare equal.
+    """
+    global _PATH_NORMALIZE_RE
+    if _PATH_NORMALIZE_RE is None:
         import re
-        if re.match(r"\d{4}-\d{2}-\d{2}", d):
-            return "<timestamp>"
+        _PATH_NORMALIZE_RE = re.compile(
+            r"^.*/tests/fixtures/golden/sample_tree"
+        )
+
+    if isinstance(d, dict):
+        return {k: _normalize_paths(v) for k, v in d.items()}
+    if isinstance(d, list):
+        return [_normalize_paths(v) for v in d]
+    if isinstance(d, str):
+        return _PATH_NORMALIZE_RE.sub("<root>/sample_tree", d)
     return d
 
 
@@ -87,13 +131,23 @@ class TestGoldenParity:
 
         # Re-serialize both through JSON (uses str() for datetime etc.) for
         # uniform comparison — same transformation applied to both sides.
-        # Normalize timestamps first so file mtime variations don't cause false failures.
-        baseline_norm = _normalize_timestamps(
+        # Normalize timestamps so mtime variations don't cause false failures,
+        # and paths so the test is stable across worktrees / checkouts.
+        baseline_norm = _normalize_paths(_normalize_timestamps(
             json.loads(json.dumps(baseline_stripped, default=str))
-        )
-        actual_norm = _normalize_timestamps(
+        ))
+        actual_norm = _normalize_paths(_normalize_timestamps(
             json.loads(json.dumps(actual_stripped, default=str))
-        )
+        ))
+
+        # os.scandir order is platform-dependent; sort record-like lists by
+        # path so comparison is order-independent.
+        for d in (baseline_norm, actual_norm):
+            if isinstance(d.get("records"), list):
+                d["records"].sort(key=lambda r: r.get("path", ""))
+            scan = d.get("scan_result") or {}
+            if isinstance(scan.get("files"), list):
+                scan["files"].sort(key=lambda r: r.get("path", ""))
 
         baseline_json = json.dumps(baseline_norm, sort_keys=True)
         actual_json = json.dumps(actual_norm, sort_keys=True)
