@@ -36,7 +36,6 @@ def _make_record(
         depth=0,
         is_hidden=False,
         permissions="644",
-        category="Unclassified",
         parent_dir="/tmp",
     )
     defaults.update(overrides)

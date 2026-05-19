@@ -13,7 +13,7 @@ from typing import Optional
 
 import yaml
 
-from fsaudit.scanner.models import FileRecord
+from fsaudit.scanner.models import Classification, FileRecord
 
 # Type alias for the three lookup structures built from YAML.
 CategoryMaps = tuple[dict[str, str], dict[str, str], Optional[str]]
@@ -135,6 +135,6 @@ def classify(
         if category is None:
             category = "Desconocido"
 
-        result.append(replace(record, category=category))
+        result.append(replace(record, classification=Classification(category=category)))
 
     return result

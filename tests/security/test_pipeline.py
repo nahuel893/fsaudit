@@ -46,6 +46,7 @@ def _make_record(
     path_str: str | None = None,
 ) -> FileRecord:
     """Build a minimal FileRecord."""
+    from fsaudit.scanner.models import Classification
     now = datetime.now(tz=timezone.utc)
     p = Path(path_str or f"/tmp/{name}")
     return FileRecord(
@@ -59,7 +60,7 @@ def _make_record(
         depth=0,
         is_hidden=False,
         permissions="644",
-        category="Codigo",
+        classification=Classification(category="Codigo"),
         parent_dir="/tmp",
     )
 
@@ -125,6 +126,7 @@ class TestRunAllBasic:
         fake_path.write_bytes(b"MZ\x00\x00")
 
         now = datetime.now(tz=timezone.utc)
+        from fsaudit.scanner.models import Classification as Cls
         record = FileRecord(
             path=fake_path,
             name="invoice.pdf.exe",
@@ -136,7 +138,7 @@ class TestRunAllBasic:
             depth=0,
             is_hidden=False,
             permissions="644",
-            category="Otros",
+            classification=Cls(category="Otros"),
             parent_dir=str(tmp_path),
         )
         config = _make_config()
@@ -169,6 +171,7 @@ class TestRunAllThreadPool:
         )
         config = _make_config(rules=[rule])
 
+        from fsaudit.scanner.models import Classification as Cls
         records = []
         for i in range(3):
             f = tmp_path / f"secret_{i}.py"
@@ -185,7 +188,7 @@ class TestRunAllThreadPool:
                 depth=0,
                 is_hidden=False,
                 permissions="644",
-                category="Codigo",
+                classification=Cls(category="Codigo"),
                 parent_dir=str(tmp_path),
             ))
 
@@ -206,6 +209,7 @@ class TestRunAllThreadPool:
         )
         config = _make_config(rules=[rule])
 
+        from fsaudit.scanner.models import Classification as Cls
         records = []
         for i in range(3):
             f = tmp_path / f"file_{i}.py"
@@ -222,7 +226,7 @@ class TestRunAllThreadPool:
                 depth=0,
                 is_hidden=False,
                 permissions="644",
-                category="Codigo",
+                classification=Cls(category="Codigo"),
                 parent_dir=str(tmp_path),
             ))
 
@@ -299,6 +303,7 @@ class TestRunAllAllowlist:
         f = tmp_path / "secret.py"
         f.write_text(f"key = '{secret_content}'\n")
         now = datetime.now(tz=timezone.utc)
+        from fsaudit.scanner.models import Classification as Cls
         record = FileRecord(
             path=f,
             name=f.name,
@@ -310,7 +315,7 @@ class TestRunAllAllowlist:
             depth=0,
             is_hidden=False,
             permissions="644",
-            category="Codigo",
+            classification=Cls(category="Codigo"),
             parent_dir=str(tmp_path),
         )
         findings = run_all([record], config)

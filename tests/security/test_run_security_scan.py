@@ -42,6 +42,7 @@ def _make_record(
     permissions: str | None = "644",
 ) -> FileRecord:
     """Create a real file in tmp_path and return its FileRecord."""
+    from fsaudit.scanner.models import Classification
     p = tmp_path / name
     p.write_text(content, encoding="utf-8")
     now = datetime.now(tz=timezone.utc)
@@ -56,7 +57,7 @@ def _make_record(
         depth=0,
         is_hidden=False,
         permissions=permissions,
-        category="Codigo",
+        classification=Classification(category="Codigo"),
         parent_dir=str(tmp_path),
     )
 

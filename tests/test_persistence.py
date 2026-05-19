@@ -316,6 +316,7 @@ class TestFileRecords:
         run_id = save_run(conn, str(tmp_path), analysis)
 
         now = datetime.now()
+        from fsaudit.scanner.models import Classification
         records = [
             FileRecord(
                 path=tmp_path / "file1.txt",
@@ -328,7 +329,7 @@ class TestFileRecords:
                 depth=1,
                 is_hidden=False,
                 permissions="644",
-                category="documents",
+                classification=Classification(category="documents"),
                 parent_dir=str(tmp_path),
             ),
         ]
@@ -374,7 +375,7 @@ def _make_file_record(author: str | None = None):
     """Build a minimal FileRecord for persistence tests."""
     from datetime import datetime
     from pathlib import Path
-    from fsaudit.scanner.models import FileRecord
+    from fsaudit.scanner.models import Authorship, FileRecord
 
     return FileRecord(
         path=Path("/tmp/test.docx"),
@@ -387,7 +388,7 @@ def _make_file_record(author: str | None = None):
         depth=0,
         is_hidden=False,
         permissions="644",
-        author=author,
+        authorship=Authorship(author=author),
     )
 
 

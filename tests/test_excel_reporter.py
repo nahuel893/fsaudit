@@ -9,7 +9,7 @@ from openpyxl import load_workbook
 from fsaudit.analyzer.metrics import AnalysisResult
 from fsaudit.reporter.base import BaseReporter
 from fsaudit.reporter.excel_reporter import ExcelReporter, SHEET_NAMES
-from fsaudit.scanner.models import FileRecord
+from fsaudit.scanner.models import Authorship, Classification, FileRecord
 
 
 # ---------------------------------------------------------------------------
@@ -41,7 +41,7 @@ def _make_record(
         depth=depth,
         is_hidden=is_hidden,
         permissions=permissions,
-        category=category,
+        classification=Classification(category=category),
         parent_dir=parent_dir,
     )
 
@@ -747,10 +747,10 @@ class TestInventarioAutorColumn:
     def test_inventario_author_value(
         self, tmp_path: Path, sample_analysis: AnalysisResult
     ) -> None:
-        """A record with author='Alice' has 'Alice' in the Autor column."""
+        """A record with authorship='Alice' has 'Alice' in the Autor column."""
         from dataclasses import replace as dc_replace
         rec = _make_record("doc.docx", ".docx", 1000, "Oficina", "/tmp/a")
-        rec_with_author = dc_replace(rec, author="Alice")
+        rec_with_author = dc_replace(rec, authorship=Authorship(author="Alice"))
         out = tmp_path / "report.xlsx"
         ExcelReporter().generate([rec_with_author], sample_analysis, out)
         wb = load_workbook(out)

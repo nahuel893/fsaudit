@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from fsaudit.analyzer import AnalysisResult, analyze
-from fsaudit.scanner.models import DirectoryRecord, FileRecord, ScanResult
+from fsaudit.scanner.models import Classification, DirectoryRecord, FileRecord, ScanResult
 
 
 # ---------------------------------------------------------------------------
@@ -38,7 +38,7 @@ def _make_record(
         depth=depth,
         is_hidden=False,
         permissions=permissions,
-        category=category,
+        classification=Classification(category=category),
         parent_dir=parent_dir,
     )
 

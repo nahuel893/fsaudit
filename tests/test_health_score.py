@@ -9,7 +9,7 @@ import pytest
 
 from fsaudit.analyzer.analyzer import _compute_health_score, _HEALTH_WEIGHTS
 from fsaudit.analyzer.metrics import AnalysisResult
-from fsaudit.scanner.models import DirectoryRecord, FileRecord, ScanResult
+from fsaudit.scanner.models import Classification, DirectoryRecord, FileRecord, ScanResult
 from fsaudit.analyzer.analyzer import analyze
 
 
@@ -40,7 +40,7 @@ def _make_record(
         depth=1,
         is_hidden=False,
         permissions=permissions,
-        category=category,
+        classification=Classification(category=category),
         parent_dir=str(Path(path).parent),
     )
 

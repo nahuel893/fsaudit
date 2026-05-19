@@ -54,7 +54,6 @@ def _make_record(
         depth=1,
         is_hidden=False,
         permissions=permissions,
-        category="Unclassified",
         parent_dir=str(p.parent),
     )
 
@@ -163,7 +162,6 @@ def test_pem_key_header_detected(tmp_path):
         depth=1,
         is_hidden=False,
         permissions="600",
-        category="Unclassified",
         parent_dir=str(target.parent),
     )
     cfg = _make_config()
@@ -249,7 +247,6 @@ def test_size_gate_skips_large_file(tmp_path):
         depth=1,
         is_hidden=False,
         permissions="644",
-        category="Unclassified",
         parent_dir=str(target.parent),
     )
     cfg = _make_config()
@@ -283,7 +280,6 @@ def test_non_text_extension_skipped(tmp_path):
         depth=1,
         is_hidden=False,
         permissions="644",
-        category="Unclassified",
         parent_dir=str(target.parent),
     )
     cfg = _make_config()
@@ -379,7 +375,6 @@ def test_allowlist_path_suppresses_finding(tmp_path):
         depth=2,
         is_hidden=False,
         permissions="644",
-        category="Unclassified",
         parent_dir=str(target.parent),
     )
     # Allowlist the fixtures directory

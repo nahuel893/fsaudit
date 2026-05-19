@@ -31,7 +31,6 @@ def _make_record(
         depth=1,
         is_hidden=is_hidden,
         permissions=permissions,
-        category="Unclassified",
         parent_dir="/tmp",
     )
 

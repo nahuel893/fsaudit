@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from fsaudit.scanner.models import FileRecord
+from fsaudit.scanner.models import Authorship, FileRecord
 
 
 # ---------------------------------------------------------------------------
@@ -33,7 +33,7 @@ def _make_record(tmp_path: Path, name: str, author: str | None = None) -> FileRe
         depth=0,
         is_hidden=False,
         permissions="644",
-        author=author,
+        authorship=Authorship(author=author),
     )
 
 

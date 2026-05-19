@@ -67,7 +67,6 @@ def _make_record(
         depth=1,
         is_hidden=False,
         permissions="644",
-        category="Unclassified",
         parent_dir=str(p.parent),
     )
 

@@ -26,7 +26,6 @@ def _make_record(path: str, permissions: str | None) -> FileRecord:
         depth=1,
         is_hidden=False,
         permissions=permissions,
-        category="Unclassified",
         parent_dir=str(Path(path).parent),
     )
 

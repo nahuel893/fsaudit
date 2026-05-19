@@ -13,7 +13,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import replace
 
-from fsaudit.scanner.models import FileRecord
+from fsaudit.scanner.models import Authorship, FileRecord
 
 logger = logging.getLogger("fsaudit.enricher.author")
 
@@ -147,7 +147,7 @@ def enrich_authors(records: list[FileRecord]) -> list[FileRecord]:
         extractor = _EXTENSION_EXTRACTORS.get(ext)
         if extractor is not None:
             author = _safe_extract(extractor, str(record.path))
-            result.append(replace(record, author=author))
+            result.append(replace(record, authorship=Authorship(author=author)))
         else:
             result.append(record)
     return result

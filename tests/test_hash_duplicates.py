@@ -177,6 +177,7 @@ def test_analysis_result_default_health_breakdown():
 
 
 def _make_file_record(path: str, name: str, size: int = 100) -> FileRecord:
+    from fsaudit.scanner.models import Classification
     _dt = datetime(2024, 1, 1)
     return FileRecord(
         path=Path(path),
@@ -189,7 +190,7 @@ def _make_file_record(path: str, name: str, size: int = 100) -> FileRecord:
         depth=1,
         is_hidden=False,
         permissions=None,
-        category="documents",
+        classification=Classification(category="documents"),
         parent_dir=str(Path(path).parent),
     )
 

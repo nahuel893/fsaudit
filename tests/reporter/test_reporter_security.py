@@ -9,7 +9,7 @@ import pytest
 from openpyxl import load_workbook
 
 from fsaudit.analyzer.metrics import AnalysisResult
-from fsaudit.scanner.models import FileRecord
+from fsaudit.scanner.models import Classification, FileRecord
 from fsaudit.security.models import SecurityFinding, SecurityResult, Severity
 
 
@@ -41,7 +41,7 @@ def _make_record(
         depth=depth,
         is_hidden=is_hidden,
         permissions=permissions,
-        category=category,
+        classification=Classification(category=category),
         parent_dir=parent_dir,
     )
 

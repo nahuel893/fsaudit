@@ -23,6 +23,7 @@ def _make_record(
     name: str = "test.py",
     size_bytes: int = 1024,
 ) -> FileRecord:
+    from fsaudit.scanner.models import Classification
     now = datetime.now(tz=timezone.utc)
     p = Path(f"/tmp/{name}")
     return FileRecord(
@@ -36,7 +37,7 @@ def _make_record(
         depth=1,
         is_hidden=False,
         permissions="644",
-        category="Codigo",
+        classification=Classification(category="Codigo"),
         parent_dir="/tmp",
     )
 

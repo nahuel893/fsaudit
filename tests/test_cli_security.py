@@ -62,7 +62,7 @@ class TestMainSecurityFlagIntegration:
         """When --security-scan is not passed, no privacy notice should print."""
         # Patch audit to avoid actual file system operations
         with patch("fsaudit.cli.FileScanner") as mock_scanner:
-            from fsaudit.scanner.models import FileRecord, ScanResult
+            from fsaudit.scanner.models import Classification, FileRecord, ScanResult
             from datetime import datetime
 
             now = datetime.now()
@@ -77,7 +77,7 @@ class TestMainSecurityFlagIntegration:
                 depth=0,
                 is_hidden=False,
                 permissions="644",
-                category="Codigo",
+                classification=Classification(category="Codigo"),
                 parent_dir=GOLDEN_TREE,
             )
             mock_instance = MagicMock()
@@ -112,7 +112,7 @@ class TestMainSecurityFlagIntegration:
         (tmp_path / "hello.py").write_text("x = 1\n")
 
         with patch("fsaudit.cli.FileScanner") as mock_scanner:
-            from fsaudit.scanner.models import FileRecord, ScanResult
+            from fsaudit.scanner.models import Classification, FileRecord, ScanResult
             from datetime import datetime
 
             now = datetime.now()
@@ -127,7 +127,7 @@ class TestMainSecurityFlagIntegration:
                 depth=0,
                 is_hidden=False,
                 permissions="644",
-                category="Codigo",
+                classification=Classification(category="Codigo"),
                 parent_dir=str(tmp_path),
             )
             mock_instance = MagicMock()

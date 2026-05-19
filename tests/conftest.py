@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from fsaudit.scanner.models import DirectoryRecord, FileRecord, ScanResult
+from fsaudit.scanner.models import Classification, DirectoryRecord, FileRecord, ScanResult
 
 
 @pytest.fixture
@@ -22,7 +22,7 @@ def sample_file_record() -> FileRecord:
         depth=1,
         is_hidden=False,
         permissions="644",
-        category="Codigo",
+        classification=Classification(category="Codigo"),
         parent_dir="/tmp/project",
     )
 

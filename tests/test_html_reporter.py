@@ -9,7 +9,7 @@ import pytest
 
 from fsaudit.analyzer.metrics import AnalysisResult
 from fsaudit.reporter.base import BaseReporter
-from fsaudit.scanner.models import FileRecord
+from fsaudit.scanner.models import Classification, FileRecord
 
 
 # ---------------------------------------------------------------------------
@@ -34,7 +34,7 @@ def _make_file_record(
         depth=0,
         is_hidden=False,
         permissions="644",
-        category=category,
+        classification=Classification(category=category),
         parent_dir="/tmp",
     )
 

@@ -148,6 +148,7 @@ def _make_overflow_record(index: int) -> FileRecord:
     """Build a minimal FileRecord for overflow testing."""
     import datetime as dt
 
+    from fsaudit.scanner.models import Classification
     return FileRecord(
         path=Path(f"/test/file_{index}.txt"),
         name=f"file_{index}.txt",
@@ -159,7 +160,7 @@ def _make_overflow_record(index: int) -> FileRecord:
         depth=1,
         is_hidden=False,
         permissions="644",
-        category="Codigo",
+        classification=Classification(category="Codigo"),
         parent_dir="/test",
     )
 
